@@ -299,6 +299,10 @@ if(ENABLE_SDL2)
     target_compile_definitions(citra_qt PRIVATE HAVE_SDL2)
 endif()
 
+if (FFBGM_SOUND_LAB)
+    target_sources(citra_qt PRIVATE ff_sound_catalog_dialog.cpp ff_sound_catalog_dialog.h)
+endif()
+
 create_target_directory_groups(citra_qt)
 
 target_link_libraries(citra_qt PRIVATE audio_core citra_common citra_core input_common network video_core)

@@ -115,6 +115,9 @@ enum class BooleanSetting(
         CitraSettings.SECTION_RENDERER,
         false
     ),
+    FF_BGM1X_BGM_1X(SettingKeys.ff_bgm1x_bgm_1x(), CitraSettings.SECTION_AUDIO, true),
+    FF_BGM1X_FF_CUTSCENES(SettingKeys.ff_bgm1x_ff_cutscenes(), CitraSettings.SECTION_AUDIO, false),
+    FF_BGM1X_VOICES_1X(SettingKeys.ff_bgm1x_voices_1x(), CitraSettings.SECTION_AUDIO, true),
     USE_SKIP_DUPLICATE_FRAMES(
         SettingKeys.use_skip_duplicate_frames(),
         CitraSettings.SECTION_RENDERER,

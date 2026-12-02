@@ -188,4 +188,8 @@ object SettingKeys {
     external fun hotkey_quickload(): String
     external fun hotkey_enable(): String
     external fun hotkey_combo_button(): String
+    external fun ff_bgm1x_bgm_1x(): String
+    external fun ff_bgm1x_ff_cutscenes(): String
+    external fun ff_bgm1x_voices_1x(): String
+    external fun ff_bgm1x_sfx_volume(): String
 }

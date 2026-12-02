@@ -65,7 +65,13 @@ void ConfigureHotkeys::Populate(const HotkeyRegistry& registry) {
     for (const auto& group : registry.hotkey_groups) {
         QStandardItem* parent_item = new QStandardItem(group.first);
         parent_item->setEditable(false);
+        std::vector<int> ff_hidden;  // ff-audio1x: 소리 분류 단축키는 1x Lab 빌드에서만 보인다
         for (const auto& hotkey : group.second) {
+#ifndef FFBGM_SOUND_LAB
+            if (hotkey.first == QStringLiteral("Open Sound Classification")) {
+                ff_hidden.push_back(parent_item->rowCount());
+            }
+#endif
             QStandardItem* action = new QStandardItem(hotkey.first);
             QStandardItem* keyseq =
                 new QStandardItem(hotkey.second.keyseq.toString(QKeySequence::NativeText));
@@ -74,6 +80,9 @@ void ConfigureHotkeys::Populate(const HotkeyRegistry& registry) {
             parent_item->appendRow({action, keyseq});
         }
         model->appendRow(parent_item);
+        for (const int row : ff_hidden) {
+            ui->hotkey_list->setRowHidden(row, parent_item->index(), true);
+        }
     }
 
     ui->hotkey_list->expandAll();

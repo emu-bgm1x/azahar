@@ -27,6 +27,20 @@ public:
         return enabled;
     }
 
+    // ff-bgm1x: the values in use, so the 1x sound path can apply the same echo
+    u32 DelaySamples() const {
+        return delay_samples;
+    }
+    float G() const {
+        return g;
+    }
+    float A() const {
+        return a;
+    }
+    float B() const {
+        return b;
+    }
+
 private:
     // Set a max delay to prevent garbage data allocating too much memory.
     // 4 seconds seems like a reasonable amount.

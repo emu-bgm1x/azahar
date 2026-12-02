@@ -22,6 +22,11 @@ add_library(audio_core STATIC EXCLUDE_FROM_ALL
     hle/shared_memory.h
     hle/source.cpp
     hle/source.h
+    hle/bgm_replacer.cpp
+    hle/bgm_replacer.h
+    hle/sfx_mirror.cpp
+    hle/sfx_mirror.h
+    hle/sound_catalog_lite.h
     lle/lle.cpp
     lle/lle.h
     input.h
@@ -45,6 +50,12 @@ add_library(audio_core STATIC EXCLUDE_FROM_ALL
     $<$<BOOL:${ENABLE_LIBRETRO}>:libretro_sink.cpp libretro_sink.h libretro_input.cpp libretro_input.h>
     $<$<BOOL:${ENABLE_OPENAL}>:openal_input.cpp openal_input.h openal_sink.cpp openal_sink.h>
 )
+
+# ff-audio1x: 소리 분류는 1x Lab 빌드에만 (정의는 bgm_replacer.h 를 읽는 모든 곳에 같게 PUBLIC)
+if (FFBGM_SOUND_LAB)
+    target_sources(audio_core PRIVATE hle/sound_catalog.cpp hle/sound_catalog.h)
+    target_compile_definitions(audio_core PUBLIC FFBGM_SOUND_LAB)
+endif()
 
 create_target_directory_groups(audio_core)
 

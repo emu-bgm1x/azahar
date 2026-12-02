@@ -317,6 +317,11 @@ if (ANDROID)
         "hotkey_quickload"
         "hotkey_enable"
         "hotkey_combo_button"
+        # ff-bgm1x: PC 판은 레지스트리에 저장하므로 Android 에만 둔다
+        "ff_bgm1x_bgm_1x"
+        "ff_bgm1x_ff_cutscenes"
+        "ff_bgm1x_voices_1x"
+        "ff_bgm1x_sfx_volume"
     )
         string(REPLACE "_" "_1" KEY_JNI_ESCAPED ${KEY})
         set(SETTING_KEY_LIST "${SETTING_KEY_LIST}\n\"${KEY}\",")

@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <vector>
 #include "audio_core/dsp_interface.h"
+#include "audio_core/hle/bgm_replacer.h"
 #include "audio_core/sink.h"
 #include "audio_core/sink_details.h"
 #include "common/assert.h"
@@ -33,6 +34,7 @@ void DspInterface::SetSink(AudioCore::SinkType sink_type, std::string_view audio
     sink.reset();
 
     sink = AudioCore::GetSinkDetails(sink_type).create_sink(audio_device);
+    ffbgm_output_rate = sink->GetNativeSampleRate(); // ff-bgm1x
     sink->SetCallback(
         [this](s16* buffer, std::size_t num_frames) { OutputCallback(buffer, num_frames); });
     time_stretcher.SetOutputSampleRate(sink->GetNativeSampleRate());
@@ -178,6 +180,11 @@ void DspInterface::OutputCallback(s16* buffer, std::size_t num_frames) {
     for (std::size_t i = frames_written; i < num_frames; i++) {
         std::memcpy(buffer + 2 * i, &last_frame[0], 2 * sizeof(s16));
     }
+
+    // ff-bgm1x: 오디오 장치가 요청한 전체 분량만큼 1배속 BGM 을 섞는다.
+    // 에뮬레이션이 성능 때문에 멈칫해 원본 소리가 비어도 BGM 은 끊기지 않는다 (일시정지는 따로 처리).
+    // sink 은 SetSink() 가 바꾸는 중일 수 있어 여기서 쓰지 않는다 (상태 불러오기 때 null 로 크래시).
+    HLE::BgmReplacer::Instance().Mix(buffer, num_frames, ffbgm_output_rate.load());
 
     // Implementation of the hardware volume slider
     // A cubic curve is used to approximate a linear change in human-perceived loudness

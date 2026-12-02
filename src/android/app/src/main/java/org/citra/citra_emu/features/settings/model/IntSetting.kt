@@ -94,7 +94,8 @@ enum class IntSetting(
         0
     ),
     ASPECT_RATIO(SettingKeys.aspect_ratio(), CitraSettings.SECTION_LAYOUT, 0),
-    UPDATE_CHECK_CHANNEL(SettingKeys.update_check_channel(), CitraSettings.SECTION_MISC, 0);
+    UPDATE_CHECK_CHANNEL(SettingKeys.update_check_channel(), CitraSettings.SECTION_MISC, 0),
+    FF_BGM1X_SFX_VOLUME(SettingKeys.ff_bgm1x_sfx_volume(), CitraSettings.SECTION_AUDIO, 100);
 
     override fun valueFromString(string: String): Int? {
         var value = string.toIntOrNull()

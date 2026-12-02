@@ -78,6 +78,17 @@ private:
     /// INTERNAL: Generate DspStatus based on internal state.
     DspStatus GetCurrentStatus() const;
 
+    // ff-bgm1x: hands the delay effects in use to the 1x sound path whenever they change (also after a
+    // state load, which restores them without a config change). Not saved in states.
+    struct FfDelaySent {
+        bool valid = false;
+        bool enabled = false;
+        u32 samples = 0;
+        float g = 0, a = 0, b = 0;
+    };
+    std::array<FfDelaySent, 2> ff_delay_sent{};
+    void FfSyncDelays();
+
     template <class Archive>
     void serialize(Archive& ar, const unsigned int) {
         ar & current_frame;

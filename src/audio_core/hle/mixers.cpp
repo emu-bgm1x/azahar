@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include "audio_core/hle/bgm_replacer.h"
 #include "audio_core/hle/mixers.h"
 #include "common/assert.h"
 #include "common/logging/log.h"
@@ -13,6 +14,7 @@ namespace AudioCore::HLE {
 void Mixers::Reset() {
     current_frame.fill({});
     state = {};
+    ff_delay_sent = {}; // ff-bgm1x
 }
 
 void Mixers::Sleep() {
@@ -31,6 +33,7 @@ DspStatus Mixers::Tick(DspConfiguration& config, const IntermediateMixSamples& r
                        IntermediateMixSamples& write_samples,
                        const std::array<QuadFrame32, 3>& input) {
     ParseConfig(config);
+    FfSyncDelays(); // ff-bgm1x
 
     AuxReturn(read_samples);
     AuxSend(write_samples, input);
@@ -77,6 +80,9 @@ void Mixers::ParseConfig(DspConfiguration& config) {
         LOG_TRACE(Audio_DSP, "mixers aux_return_volume[1] = {}", config.aux_return_volume[1]);
     }
 
+    // ff-bgm1x: 대체 재생 BGM 도 같은 믹서 볼륨을 쓴다
+    BgmReplacer::Instance().UpdateMixerVolumes(state.intermediate_mixer_volume);
+
     if (config.output_format_dirty) {
         config.output_format_dirty.Assign(0);
         state.output_format = config.output_format;
@@ -116,6 +122,21 @@ void Mixers::ParseConfig(DspConfiguration& config) {
     }
 
     config.dirty_raw = 0;
+}
+
+void Mixers::FfSyncDelays() {
+    // ff-bgm1x: 1배속으로 내는 효과음·BGM 에도 게임이 믹스 1·2 에 건 메아리를 같은 값으로 입힌다
+    for (std::size_t i = 0; i < 2; i++) {
+        const DelayEffect& d = state.delay_effect[i];
+        FfDelaySent now{true, d.IsEnabled(), d.DelaySamples(), d.G(), d.A(), d.B()};
+        FfDelaySent& sent = ff_delay_sent[i];
+        if (sent.valid && sent.enabled == now.enabled && sent.samples == now.samples && sent.g == now.g &&
+            sent.a == now.a && sent.b == now.b) {
+            continue;
+        }
+        sent = now;
+        BgmReplacer::Instance().UpdateDelayEffect(i, now.enabled, now.samples, now.g, now.a, now.b);
+    }
 }
 
 static s16 ClampToS16(s32 value) {

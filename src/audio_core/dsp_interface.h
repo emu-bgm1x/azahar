@@ -134,6 +134,9 @@ private:
     std::size_t backlog_window_frames = 0;
     TimeStretcher time_stretcher;
     std::unique_ptr<Sink> sink;
+    // ff-bgm1x: output sample rate for the 1x BGM mix. The audio callback reads this instead of `sink`,
+    // because SetSink() resets `sink` while the old stream may still call OutputCallback().
+    std::atomic<u32> ffbgm_output_rate = 48000;
 
     std::mutex csnd_mutex;
     StereoBuffer16 csnd_pending;

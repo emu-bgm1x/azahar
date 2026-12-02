@@ -91,6 +91,23 @@ android {
         // ^ Has no suffix, unlike VERSION_NAME
         buildConfigField("String", "GIT_HASH", "\"${getGitHash()}\"")
         buildConfigField("String", "BRANCH", "\"${getBranch()}\"")
+
+        // ff-bgm1x: -PffbgmLab=true 면 소리 분류가 들어간 별도 앱 (기존 앱과 따로 설치된다, melonDS·Lemuroid 와 같게)
+        val ffbgmLab = (project.findProperty("ffbgmLab") as String?) == "true"
+        if (ffbgmLab) applicationIdSuffix = ".lab"
+        buildConfigField("boolean", "FF_LAB", ffbgmLab.toString())
+        manifestPlaceholders["ffAppLabel"] = if (ffbgmLab) "Azahar 1x Lab" else "@string/app_name"
+        // ff-audio1x: 빌드 PC 의 사용자 폴더 경로가 .so 에 남지 않게 ~ 로 바꿔 적는다
+        val ffHome = System.getProperty("user.home")
+        val ffMap = listOf(ffHome, ffHome.replace('\\', '/')).distinct().joinToString(" ") { "-ffile-prefix-map=$it=~" }
+        // ff-audio1x: 소리 분류 네이티브 코드는 1x Lab 앱에만 넣는다
+        externalNativeBuild {
+            cmake {
+                arguments("-DFFBGM_SOUND_LAB=" + (if (ffbgmLab) "ON" else "OFF"))
+                cFlags(ffMap)
+                cppFlags(ffMap)
+            }
+        }
     }
 
     val keystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
